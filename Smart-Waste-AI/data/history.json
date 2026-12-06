@@ -1,1 +1,24 @@
-[]
+[
+    {
+        "objek": "botol plastik berminyak",
+        "bahan": "Kaca",
+        "kondisi": "Kotor",
+        "berbahaya": "Tidak diketahui",
+        "kategori": "Residu",
+        "aturan": "R4",
+        "alasan": "Objek plastik dalam kondisi 'Kotor' tercemar dan tidak memenuhi syarat bersih fasilitas daur ulang, sehingga dialihkan ke residu.",
+        "id": "3121eefc",
+        "timestamp": "2026-12-06 18:46:57"
+    },
+    {
+        "objek": "sisa makanan",
+        "bahan": "Plastik",
+        "kondisi": "Berminyak",
+        "berbahaya": "Tidak diketahui",
+        "kategori": "Residu",
+        "aturan": "R4",
+        "alasan": "Objek 'sisa makanan' terindikasi sebagai material terkontaminasi atau sulit didaur ulang (kondisi: Berminyak). Kontaminasi minyak, lemak, atau kotoran merusak nilai serat dan sterilitas sehingga tidak layak didaur ulang maupun dikomposkan.",
+        "id": "2914c67a",
+        "timestamp": "2026-12-06 18:46:11"
+    }
+]

@@ -1,8 +1,4 @@
-"""
-Smart Waste AI - Sistem AI untuk Menentukan Jenis dan Penanganan Sampah
-Aplikasi Web Berbasis Pengetahuan (Knowledge-Based System) & Forward Chaining
-Mata Kuliah: Kecerdasan Artifisial | Tema: Green Technology
-"""
+import html
 
 import streamlit as st
 import pandas as pd
@@ -23,92 +19,187 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# 2. Desain CSS Sederhana, Bersih, dan Natural (Aksen Hijau Terbatas, Latar Terang)
+# 2. Gaya visual yang konsisten, ringan, dan responsif.
 st.markdown(
     """
     <style>
-    /* Latar belakang dan tipografi umum */
-    .main {
-        background-color: #fafbfc;
-        color: #1e293b;
+    :root {
+        --green-900: #173c2b;
+        --green-700: #28734c;
+        --green-100: #e7f2e9;
+        --ink: #203128;
+        --muted: #66756c;
+        --line: #e3eae4;
+        --surface: #ffffff;
+    }
+
+    .stApp {
+        background: #f5f8f5;
+        color: var(--ink);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    
-    /* Kartu konten dengan garis pembatas tipis */
+
+    .main .block-container {
+        max-width: 1160px;
+        padding: 2rem 2.25rem 4rem;
+    }
+
+    h1, h2, h3, h4 {
+        color: var(--green-900);
+        letter-spacing: -0.025em;
+    }
+
+    [data-testid="stSidebar"] {
+        background: #f0f5f0;
+        border-right: 1px solid var(--line);
+    }
+
+    [data-testid="stSidebar"] .block-container {
+        padding-top: 1.8rem;
+    }
+
+    [data-testid="stSidebar"] [data-testid="stRadio"] label {
+        border-radius: 10px;
+    }
+
     .waste-card {
-        background-color: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 8px;
-        padding: 18px;
-        margin-bottom: 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px;
+        margin: 0 0 16px;
+        box-shadow: 0 4px 16px rgba(23, 60, 43, 0.035);
+        line-height: 1.65;
     }
-    
+
     .waste-card-header {
-        font-size: 1.1rem;
-        font-weight: 600;
+        font-size: 1.08rem;
+        font-weight: 700;
         margin-bottom: 8px;
-        color: #15803d;
+        color: var(--green-900);
     }
-    
-    /* Badge status kategori */
+
+    .category-organik { border-top: 3px solid #4b9b66; }
+    .category-daur-ulang { border-top: 3px solid #5592b8; }
+    .category-khusus { border-top: 3px solid #d5a333; }
+    .category-residu { border-top: 3px solid #87918a; }
+
     .badge-organik {
         display: inline-block;
-        background-color: #dcfce7;
-        color: #166534;
-        padding: 4px 10px;
-        border-radius: 6px;
+        background: #e3f3e7;
+        color: #24633a;
+        padding: 5px 12px;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
     .badge-anorganik {
         display: inline-block;
-        background-color: #e0f2fe;
-        color: #0369a1;
-        padding: 4px 10px;
-        border-radius: 6px;
+        background: #e5f1f8;
+        color: #286484;
+        padding: 5px 12px;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
     .badge-khusus {
         display: inline-block;
-        background-color: #fef3c7;
-        color: #92400e;
-        padding: 4px 10px;
-        border-radius: 6px;
+        background: #fff3d4;
+        color: #805a13;
+        padding: 5px 12px;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
     .badge-residu {
         display: inline-block;
-        background-color: #f1f5f9;
-        color: #475569;
-        padding: 4px 10px;
-        border-radius: 6px;
+        background: #edf0ed;
+        color: #4c5a50;
+        padding: 5px 12px;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
     .badge-klarifikasi {
         display: inline-block;
-        background-color: #fee2e2;
-        color: #991b1b;
-        padding: 4px 10px;
-        border-radius: 6px;
+        background: #fce9e5;
+        color: #944536;
+        padding: 5px 12px;
+        border-radius: 999px;
         font-weight: 600;
-        font-size: 0.95rem;
+        font-size: 0.9rem;
     }
-    
-    /* Tombol primer dengan nuansa hijau lembut */
-    div.stButton > button:first-child {
-        background-color: #15803d;
+
+    .hero {
+        background: linear-gradient(125deg, #173c2b 0%, #2d7650 100%);
         color: #ffffff;
-        border: 1px solid #15803d;
-        border-radius: 6px;
-        font-weight: 500;
+        border-radius: 22px;
+        padding: 34px 38px;
+        margin: 0 0 22px;
+        box-shadow: 0 12px 30px rgba(23, 60, 43, 0.12);
+    }
+
+    .hero-kicker {
+        color: #c9e6d1;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .hero h1 {
+        color: #ffffff;
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        margin: 0 0 8px;
+    }
+
+    .hero p {
+        color: #e4f0e7;
+        font-size: 1rem;
+        max-width: 720px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+    div.stButton > button:first-child {
+        background: var(--green-700);
+        color: #ffffff;
+        border: 1px solid var(--green-700);
+        border-radius: 10px;
+        min-height: 2.7rem;
+        font-weight: 600;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
     }
     div.stButton > button:first-child:hover {
-        background-color: #166534;
-        border-color: #166534;
+        background: var(--green-900);
+        border-color: var(--green-900);
         color: #ffffff;
+        transform: translateY(-1px);
+    }
+
+    [data-testid="stMetric"] {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 16px;
+    }
+
+    [data-testid="stExpander"] {
+        background: #ffffff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+    }
+
+    [data-testid="stTextInput"] input,
+    [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+        border-radius: 10px;
+    }
+
+    @media (max-width: 700px) {
+        .main .block-container { padding: 1.25rem 1rem 3rem; }
+        .hero { padding: 26px 22px; border-radius: 16px; }
+        .waste-card { padding: 18px; }
     }
     </style>
     """,
@@ -127,14 +218,17 @@ if "hasil_identifikasi" not in st.session_state:
 if "last_saved_id" not in st.session_state:
     st.session_state.last_saved_id = None
 
+if st.session_state.pop("reset_clear_confirmation", False):
+    st.session_state["confirm_clear_history"] = False
+
 
 def set_page(page_name):
     st.session_state.active_page = page_name
 
 
 # 4. Navigasi Sidebar Sederhana
-st.sidebar.markdown("### Smart Waste AI")
-st.sidebar.caption("Sistem Berbasis Aturan & Forward Chaining")
+st.sidebar.markdown("## Smart Waste AI")
+st.sidebar.caption("Pemilahan sampah yang lebih mudah")
 
 # Radio navigasi yang terikat dengan state
 selected_page = st.sidebar.radio(
@@ -149,69 +243,60 @@ if selected_page != st.session_state.active_page:
     st.rerun()
 
 st.sidebar.markdown("---")
-st.sidebar.caption("Tema: Green Technology & Pemilahan Sampah")
-st.sidebar.caption("Mendukung Sasaran SDG 11 dan SDG 12")
+st.sidebar.caption("Berbasis aturan dan Forward Chaining")
 
 
 # ==============================================================================
 # HALAMAN 1: BERANDA
 # ==============================================================================
 if st.session_state.active_page == "Beranda":
-    st.title("Smart Waste AI")
-    st.markdown("#### Sistem AI untuk Menentukan Jenis dan Penanganan Sampah")
-    
-    st.write(
+    st.markdown(
         """
-        Selamat datang di **Smart Waste AI**, aplikasi berbasis pengetahuan yang dirancang 
-        untuk membantu pemilahan sampah secara benar dan bertanggung jawab. Sistem ini mengevaluasi 
-        karakteristik sampah yang Anda masukkan dan menerapkan penalaran logis **Forward Chaining** 
-        dengan basis aturan **IF–THEN** untuk menghasilkan kategori serta saran penanganan yang tepat.
-        """
+        <section class="hero">
+            <div class="hero-kicker">Pemilahan sampah yang lebih bijak</div>
+            <h1>Kenali sampah. Pilah dengan tepat.</h1>
+            <p>Masukkan beberapa ciri sampah untuk mendapatkan kategori, alasan, dan saran penanganan yang mudah dipahami.</p>
+        </section>
+        """,
+        unsafe_allow_html=True
     )
     
-    # Tombol aksi langsung ke halaman Identifikasi
-    col_cta1, col_cta2 = st.columns([1, 3])
-    with col_cta1:
-        if st.button("Mulai Identifikasi Sampah"):
-            set_page("Identifikasi Sampah")
-            st.rerun()
+    if st.button("Mulai identifikasi", type="primary"):
+        set_page("Identifikasi Sampah")
+        st.rerun()
             
     st.markdown("---")
 
-    # Ringkasan Statistik Riwayat Nyata (Tanpa Angka Palsu)
     riwayat_saat_ini = load_history()
     total_data = len(riwayat_saat_ini)
     
-    st.markdown("##### Ringkasan Aktivitas Sistem")
+    st.subheader("Aktivitas Anda")
     if total_data > 0:
-        # Hitung statistik dari riwayat nyata
         df_stat = pd.DataFrame(riwayat_saat_ini)
-        st.write(f"Sistem telah menyimpan **{total_data}** data identifikasi sampah yang dilakukan sebelumnya.")
-        
+        st.caption(f"{total_data} hasil identifikasi tersimpan di riwayat.")
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Organik", len(df_stat[df_stat["kategori"] == "Organik"]))
         c2.metric("Anorganik Daur Ulang", len(df_stat[df_stat["kategori"] == "Anorganik Daur Ulang"]))
         c3.metric("Limbah Khusus", len(df_stat[df_stat["kategori"] == "Limbah Khusus"]))
         c4.metric("Residu", len(df_stat[df_stat["kategori"] == "Residu"]))
     else:
-        st.info("Belum ada data identifikasi yang tersimpan di sistem. Lakukan identifikasi pertama Anda pada menu Identifikasi Sampah.")
+        st.info("Riwayat masih kosong. Hasil yang Anda simpan akan dirangkum di sini.")
 
     st.markdown("---")
 
-    # Ringkasan 4 Kategori Sampah
-    st.markdown("##### 4 Kategori Sampah yang Dikenali")
+    st.subheader("Empat kategori sampah")
     
     col1, col2 = st.columns(2)
     with col1:
         st.markdown(
             """
-            <div class="waste-card">
+            <div class="waste-card category-organik">
                 <div class="waste-card-header">1. Organik</div>
                 <p>Sampah biologis yang berasal dari sisa makhluk hidup dan mudah terurai secara alami (biodegradable).</p>
                 <small><strong>Contoh:</strong> Sisa makanan, sayuran, daun kering, kulit buah.<br>
                 <strong>Penanganan:</strong> Pengomposan mandiri, komposter komunal, atau biopori.</small>
             </div>
-            <div class="waste-card">
+            <div class="waste-card category-daur-ulang">
                 <div class="waste-card-header">2. Anorganik Daur Ulang</div>
                 <p>Sampah material anorganik bersih yang memiliki nilai daur ulang ekonomi dan dapat diproses kembali.</p>
                 <small><strong>Contoh:</strong> Botol plastik bersih, kardus kering, kaleng logam, botol kaca.<br>
@@ -224,13 +309,13 @@ if st.session_state.active_page == "Beranda":
     with col2:
         st.markdown(
             """
-            <div class="waste-card">
+        <div class="waste-card category-khusus">
                 <div class="waste-card-header">3. Limbah Khusus (B3)</div>
                 <p>Limbah bahan berbahaya dan beracun yang memerlukan penanganan khusus terpisah demi keselamatan.</p>
                 <small><strong>Contoh:</strong> Baterai bekas, lampu neon, obat kedaluwarsa, wadah pestisida.<br>
                 <strong>Penanganan:</strong> Pisahkan dari sampah rumah tangga, serahkan ke drop point B3 resmi.</small>
             </div>
-            <div class="waste-card">
+        <div class="waste-card category-residu">
                 <div class="waste-card-header">4. Residu</div>
                 <p>Sampah yang tidak dapat didaur ulang karena tercemar, berminyak, kotor, atau belum memiliki teknologi daur ulang.</p>
                 <small><strong>Contoh:</strong> Tisu bekas kotor, kemasan sachet berminyak, popok, stirofoam kotor.<br>
@@ -242,26 +327,13 @@ if st.session_state.active_page == "Beranda":
 
     st.markdown("---")
     
-    # Penjelasan Cara Kerja dan Hubungan SDG
-    col_info1, col_info2 = st.columns(2)
-    with col_info1:
-        st.markdown("##### Cara Kerja Sistem")
+    with st.expander("Bagaimana sistem ini bekerja?"):
         st.write(
-            """
-            1. **Pengumpulan Karakteristik:** Anda memasukkan nama sampah, bahan, kebersihan, dan potensi bahaya.
-            2. **Representasi Frame:** Data diorganisasi ke dalam slot atribut karakteristik objek.
-            3. **Penalaran Forward Chaining:** Sistem mencocokkan fakta dengan aturan IF–THEN secara berurutan.
-            4. **Pemberian Solusi:** Sistem menampilkan kategori sampah, alasan logis, dan panduan penanganan.
-            """
+            "Sistem mencocokkan nama dan karakteristik sampah dengan aturan IF–THEN menggunakan "
+            "Forward Chaining. Hasilnya mencakup kategori, alasan, dan saran penanganan. "
+            "Jika informasinya belum cukup, sistem akan meminta klarifikasi alih-alih menebak."
         )
-    with col_info2:
-        st.markdown("##### Kontribusi Terhadap Sasaran SDG")
-        st.write(
-            """
-            - **SDG 11 (Kota dan Komunitas Berkelanjutan):** Membantu pengelolaan sampah perkotaan yang lebih tertata dan ramah lingkungan.
-            - **SDG 12 (Konsumsi dan Produksi yang Bertanggung Jawab):** Mendorong pengurangan timbulan sampah melalui pemilahan bahan daur ulang yang efektif.
-            """
-        )
+        st.caption("Mendukung pemilahan dari sumbernya, sejalan dengan SDG 11 dan SDG 12.")
 
 
 # ==============================================================================
@@ -275,7 +347,7 @@ elif st.session_state.active_page == "Identifikasi Sampah":
         # Formulir Input Sederhana
         nama_objek = st.text_input(
             "A. Nama Objek Sampah *",
-            placeholder="Contoh: Sisa makanan, Kardus kardus, Botol plastik air mineral, Baterai bekas remote..."
+            placeholder="Contoh: sisa makanan, kardus, botol plastik, baterai bekas"
         )
         
         col_in1, col_in2 = st.columns(2)
@@ -311,7 +383,7 @@ elif st.session_state.active_page == "Identifikasi Sampah":
             placeholder="Keterangan ekstra, misalnya: ada sisa minyak makanan, kondisi kemasan sobek, dll."
         )
 
-        st.caption("* Kolom wajib diisi dengan informasi yang jelas.")
+        st.caption("* Nama sampah wajib diisi. Pilih informasi yang paling sesuai.")
         
         col_btn1, col_btn2 = st.columns([1, 4])
         with col_btn1:
@@ -351,17 +423,23 @@ elif st.session_state.active_page == "Identifikasi Sampah":
         elif kat == "Perlu Klarifikasi":
             badge_class = "badge-klarifikasi"
 
-        # Kotak Utama Hasil
+        objek_html = html.escape(str(hasil["objek"]))
+        kategori_html = html.escape(str(hasil["kategori"]))
+        alasan_html = html.escape(str(hasil["alasan"]))
+        aturan_id_html = html.escape(str(hasil["aturan_id"]))
+        aturan_nama_html = html.escape(str(hasil["aturan_nama"]))
+        saran_html = html.escape(str(hasil["saran_penanganan"]))
+
         st.markdown(
             f"""
             <div class="waste-card" style="border-left: 5px solid #15803d;">
-                <p style="margin: 0; font-size: 0.95rem; color: #64748b;">Objek: <strong>{hasil['objek']}</strong></p>
+                <p style="margin: 0; font-size: 0.95rem; color: #64748b;">Objek: <strong>{objek_html}</strong></p>
                 <div style="margin: 8px 0;">
-                    <span class="{badge_class}">Kategori: {hasil['kategori']}</span>
+                    <span class="{badge_class}">Kategori: {kategori_html}</span>
                 </div>
-                <p style="margin-top: 10px;"><strong>Penjelasan Sistem:</strong> {hasil['alasan']}</p>
-                <p style="margin: 4px 0;"><strong>Aturan yang Digunakan:</strong> {hasil['aturan_id']} – {hasil['aturan_nama']}</p>
-                <p style="margin-top: 8px; color: #166534;"><strong>Saran Penanganan:</strong> {hasil['saran_penanganan']}</p>
+                <p style="margin-top: 10px;"><strong>Penjelasan Sistem:</strong> {alasan_html}</p>
+                <p style="margin: 4px 0;"><strong>Aturan yang Digunakan:</strong> {aturan_id_html} – {aturan_nama_html}</p>
+                <p style="margin-top: 8px; color: #166534;"><strong>Saran Penanganan:</strong> {saran_html}</p>
             </div>
             """, 
             unsafe_allow_html=True
@@ -398,22 +476,29 @@ elif st.session_state.active_page == "Identifikasi Sampah":
         col_act1, col_act2, col_act3 = st.columns([1.5, 1.5, 3])
         
         with col_act1:
-            if st.button("Simpan Hasil"):
-                if hasil["status"] == "success":
-                    record = {
-                        "objek": hasil["objek"],
-                        "bahan": hasil["frame"]["bahan"],
-                        "kondisi": hasil["frame"]["kondisi_kebersihan"],
-                        "berbahaya": hasil["frame"]["kandungan_berbahaya"],
-                        "kategori": hasil["kategori"],
-                        "aturan": hasil["aturan_id"],
-                        "alasan": hasil["alasan"]
-                    }
-                    saved = save_record(record)
-                    st.session_state.last_saved_id = saved.get("id")
-                    st.success("Hasil berhasil disimpan ke dalam riwayat.")
-                else:
-                    st.warning("Data dengan status 'Perlu Klarifikasi' tidak disimpan ke riwayat.")
+            can_save = hasil["status"] == "success"
+            already_saved = bool(st.session_state.last_saved_id)
+            if st.button(
+                "Tersimpan" if already_saved else "Simpan hasil",
+                disabled=not can_save or already_saved
+            ):
+                record = {
+                    "objek": hasil["objek"],
+                    "bahan": hasil["frame"]["bahan"],
+                    "kondisi": hasil["frame"]["kondisi_kebersihan"],
+                    "berbahaya": hasil["frame"]["kandungan_berbahaya"],
+                    "kategori": hasil["kategori"],
+                    "aturan": hasil["aturan_id"],
+                    "alasan": hasil["alasan"]
+                }
+                saved = save_record(record)
+                st.session_state.last_saved_id = saved.get("id")
+                st.success("Hasil berhasil disimpan ke dalam riwayat.")
+
+            if not can_save:
+                st.caption("Hasil perlu klarifikasi dan tidak dapat disimpan.")
+            elif already_saved:
+                st.caption("Hasil ini sudah tersimpan di riwayat.")
 
         with col_act2:
             if st.button("Identifikasi Sampah Lain"):
@@ -453,15 +538,23 @@ elif st.session_state.active_page == "Riwayat":
                 aturan_item = item.get("aturan", "-")
                 alasan_item = item.get("alasan", "")
 
+                objek_html = html.escape(str(objek))
+                waktu_html = html.escape(str(waktu))
+                bahan_html = html.escape(str(bahan_item))
+                kondisi_html = html.escape(str(kondisi_item))
+                kategori_html = html.escape(str(kategori_item))
+                aturan_html = html.escape(str(aturan_item))
+                alasan_html = html.escape(str(alasan_item))
+
                 col_item1, col_item2 = st.columns([5, 1])
                 with col_item1:
                     st.markdown(
                         f"""
                         <div class="waste-card" style="margin-bottom: 8px; padding: 12px;">
-                            <strong>{objek}</strong> &nbsp;|&nbsp; 
-                            <span style="color: #64748b;">{waktu}</span><br>
-                            <small>Bahan: <strong>{bahan_item}</strong> &nbsp;•&nbsp; Kondisi: <strong>{kondisi_item}</strong> &nbsp;•&nbsp; Kategori: <strong>{kategori_item}</strong> &nbsp;•&nbsp; Aturan: <code>{aturan_item}</code></small><br>
-                            <small style="color: #475569;">Alasan: {alasan_item}</small>
+                            <strong>{objek_html}</strong> &nbsp;|&nbsp;
+                            <span style="color: #64748b;">{waktu_html}</span><br>
+                            <small>Bahan: <strong>{bahan_html}</strong> &nbsp;•&nbsp; Kondisi: <strong>{kondisi_html}</strong> &nbsp;•&nbsp; Kategori: <strong>{kategori_html}</strong> &nbsp;•&nbsp; Aturan: <code>{aturan_html}</code></small><br>
+                            <small style="color: #475569;">Alasan: {alasan_html}</small>
                         </div>
                         """,
                         unsafe_allow_html=True
@@ -477,12 +570,18 @@ elif st.session_state.active_page == "Riwayat":
         
         # Fitur Hapus Seluruh Riwayat dengan Konfirmasi
         st.markdown("##### Hapus Seluruh Riwayat")
-        konfirmasi_semua = st.checkbox("Saya yakin ingin menghapus seluruh data riwayat secara permanen.")
+        konfirmasi_semua = st.checkbox(
+            "Saya yakin ingin menghapus seluruh data riwayat secara permanen.",
+            key="confirm_clear_history"
+        )
         if st.button("Hapus Seluruh Riwayat"):
             if konfirmasi_semua:
-                clear_history()
-                st.success("Seluruh riwayat identifikasi telah berhasil dibersihkan.")
-                st.rerun()
+                if clear_history():
+                    st.session_state.reset_clear_confirmation = True
+                    st.success("Seluruh riwayat identifikasi telah berhasil dibersihkan.")
+                    st.rerun()
+                else:
+                    st.error("Riwayat gagal dibersihkan. Silakan coba lagi.")
             else:
                 st.warning("Silakan centang kotak konfirmasi terlebih dahulu sebelum menghapus seluruh riwayat.")
 
